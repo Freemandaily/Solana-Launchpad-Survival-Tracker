@@ -1,0 +1,12 @@
+[
+  {"name": "pump.fun", "dex": "pump-fun", "protocol": "pump", "enabled": true},
+  {"name": "pumpswap", "dex": "pumpswap", "protocol": "pump", "enabled": true},
+  {"name": "raydium-launchlab", "dex": "raydium-launchlab", "protocol": "launchlab", "enabled": true},
+  {"name": "letsbonk", "dex": "letsbonk-fun", "protocol": "launchlab", "enabled": true},
+  {"name": "meteora-dbc", "dex": "meteora-dbc", "protocol": "dbc", "enabled": true},
+  {"name": "stonkfun", "dex": "stonkfun", "protocol": "launchlab", "enabled": true},
+  {"name": "bags", "dex": "bags-fm", "protocol": "dbc", "enabled": true},
+  {"name": "moonshot", "dex": "moonshot", "protocol": "dbc", "enabled": true},
+  {"name": "moonit", "dex": "moonit", "protocol": "", "enabled": false,
+   "note": "no verified Helius adapter yet"}
+]

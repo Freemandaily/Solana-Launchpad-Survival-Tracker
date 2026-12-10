@@ -1,0 +1,198 @@
+# Solana Launchpad Survival Tracker
+
+Survival analytics for Solana launchpads. It follows tokens from their first pool and measures whether they still hold real liquidity at **Day 1, 7, 14 and 30**, by launchpad, with token-level drill-down and auto-generated findings.
+
+Built for the **CoinGecko × Superteam “Long Tail” hackathon**, Analytics track.
+
+
+---
+
+## The problem
+
+Launch counts, graduation rates and volume charts say how busy a launchpad is. They do not say whether a token still has liquidity after the hype.
+
+That gap matters to three groups:
+
+- **Analysts and writers** need a comparable survival metric across launchpads.
+- **Launchpad teams** need to know whether their graduates stay liquid.
+- **Traders** need to separate a live market from a dead pool.
+
+The tracker answers one question: **after launch, how many tokens still have real liquidity, and where do the survivors come from?**
+
+## The insight
+
+**Graduation is not survival.**
+
+Snapshot from the live database (10 Dec 2026, $500 liquidity threshold, graduated tokens with a D30 measurement):
+
+| Launchpad | Graduated | Still liquid at D30 |
+|---|---:|---:|
+| Pump Fun | 2,679 | **36.4%** (976 / 2,679) |
+| Stonkfun | 2,614 | 19.5% (16 / 82) |
+| Bags | 882 | 9.1% (4 / 44) |
+| Letsbonk | 2,592 | 4.1% (54 / 1,322) |
+| Moonshot | 170 | 4.7% (2 / 43) |
+| Raydium Launchlab | 3,813 | **3.8%** (98 / 2,566) |
+| Meteora DBC | 2,313 | 1.3% (18 / 1,362) |
+
+Raydium Launchlab graduates the largest share of its launches, yet has one of the lowest D30 survival rates. Pump Fun graduates very few tokens, but its graduates are roughly **10× more likely** to still hold $500 at D30. The metric that matters is not graduation. It is liquidity that persists.
+
+Default token ordering prioritises the **30-60 day cohort with real liquidity first**, then older survivors, then younger cohorts. Tokens with no live liquidity are excluded from the default list. Every column can be sorted; every filter and page is reflected in the URL.
+
+## Screenshots
+
+| Overview | Token drill-down |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Token](docs/screenshots/token.png) |
+
+| Launchpad | Insight |
+|---|---|
+| ![Launchpad](docs/screenshots/launchpad.png) | ![Insight](docs/screenshots/insight.png) |
+
+## Quickstart
+
+### Prerequisites
+
+- Docker + Docker Compose
+- [uv](https://docs.astral.sh/uv/) (Python 3.11+ managed automatically)
+- CoinGecko API key and Helius API key
+
+### 1. Clone
+
+```bash
+git clone https://github.com/<your-username>/Solana-Launchpad-Survival-Tracker.git
+cd Solana-Launchpad-Survival-Tracker
+```
+
+### 2. Configure
+
+```bash
+cp .env.example .env
+# edit .env: COINGECKO_API_KEY, HELIUS_API_KEY
+```
+
+`.env.example` contains every supported variable.
+
+### 3. Start the stack
+
+```bash
+docker compose up -d --build
+```
+
+| Service | URL |
+|---|---|
+| Dashboard | http://localhost:3000 |
+| API | http://localhost:8000 |
+| Health | http://localhost:8000/api/health |
+
+The database starts empty; the next step fills it.
+
+### 4. Run the extraction
+
+Run everything from the repo root with `uv`:
+
+```bash
+uv sync
+
+# smoke test
+uv run python extract.py gecko --list
+uv run python extract.py gecko --launchpad pump.fun --days 2
+
+# fuller run
+uv run python extract.py gecko --all --days 30
+```
+
+The extractor creates the `extract` schema and tables, writes checkpoints, and the running API serves them immediately. 
+
+
+**Without `uv`**, use Python 3.11+ and pip:
+
+```bash
+cd backend/src
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cd ../..
+python extract.py gecko --list
+```
+
+### 5. Open the dashboard
+
+http://localhost:3000. The **SAMPLE** chip disappears once the API has data.
+
+
+## How CoinGecko API is used
+
+CoinGecko is the **core data source**.
+
+| CoinGecko endpoint | Used for |
+|---|---|
+| `/onchain/pools/megafilter` | Discover Solana pools by DEX and pool-creation time |
+| `/onchain/networks/solana/pools/multi/{addresses}` | Pool state, reserves and token mappings |
+| `/onchain/networks/solana/tokens/multi/{addresses}` | Token metadata, symbols and logos |
+| `/coins/{id}/market_chart/range` | Historical USD prices for quote assets (SOL, USDC, JUP) |
+| `/simple/price` | Current quote-asset USD prices |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | On-demand price/volume candles for the token chart |
+
+How it is applied:
+
+- **Discovery** walks the Solana megafilter and maps pools to launchpads.
+- **Pricing** converts native quote reserves to USD using the quote asset price at that timestamp.
+- **Checkpoints** store measured liquidity at D1/D7/D14/D30; nothing is interpolated into a measured field.
+- **Charts** fetch pool OHLCV on demand instead of storing candles.
+- **Caching** keeps API usage bounded: frontend list caching plus a small OHLCV cache.
+
+Attribution is shown on every data view:
+
+```text
+Data: CoinGecko API, Solana onchain pools (network: solana)
+```
+
+## How Solana is used
+
+The tracker is built on Solana onchain data:
+
+- **Launchpad programs and pools.** Tokens are tracked by their first Solana pool and mapped to launchpad/program IDs (Pump.fun, PumpSwap, Raydium Launchlab, Letsbonk, Meteora DBC, Stonkfun, Bags, Moonshot).
+- **Native reserves.** Liquidity is read from pool vaults in the quote asset (WSOL, USDC, JUP). Reserves are never silently converted into SOL.
+- **Helius checkpoint sampling.** Helius RPC `getTokenAccountsByOwner` is used only to read onchain vault balances at the D1/D7/D14/D30 checkpoints. Market discovery and pricing remain CoinGecko-driven.
+- **Solana network ID.** All CoinGecko onchain calls use `network: solana`.
+
+No wallet connection is required to use the dashboard.
+
+## Methodology
+
+- **Launch:** creation time of the token's first pool.
+- **Survival at day N:** the token's best pool holds at least **$500** of liquidity at that checkpoint.
+- **Mature cohort:** every token in the cohort has reached day N. Pending checkpoints are shown as *pending*, never scored.
+- **Measured vs estimated:** measured values come from API responses at that point in time; estimated values are explicitly labelled as derived. Missing data is shown as missing, not zero.
+- **Liquidity invariant:** `liquidity_usd = quote_reserve × quote_price`, doubled for the pool stage. The quote asset is preserved.
+- **Default list:** requires a matching checkpoint above the threshold **and** live liquidity above zero.
+
+## Architecture
+
+```text
+CoinGecko API ──► gecko_works extraction ──┐
+                                           ├──► Postgres (extract schema) ──► FastAPI /api ──► nginx ──► browser
+Helius RPC ─────► checkpoint sampler ──────┘
+```
+
+
+## API
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | service status, row counts, as-of timestamp |
+| `GET /api/overview` | market totals, launchpad survival table, history |
+| `GET /api/launchpads` | launchpad list |
+| `GET /api/tokens` | token list (filter, sort, paginate) |
+| `GET /api/token/{address}` | token detail and checkpoints |
+| `GET /api/token/{address}/ohlcv` | on-demand pool candles |
+| `GET /api/cohorts` | retention by launch week |
+| `GET /api/insight` | liquidity-survival comparison |
+| `GET /api/methodology` | definitions and thresholds |
+| `GET /api/export/manifest` | export catalogue |
+
+
+
+## Attribution
+
+Data: **CoinGecko API**, Solana onchain pools (network: `solana`). See the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).

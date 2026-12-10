@@ -1,0 +1,67 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    # Single source of config: the repo-root .env.
+    env_file:
+      - ../.env
+    environment:
+      # API keys come from ../.env (env_file). Deployment-specific values are
+      # set here and override the file.
+      - COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3
+      - HELIUS_BASE_URL=https://api.helius.xyz/v0
+      - DATABASE_URL=postgresql+psycopg2://postgres:password@db:5432/survival
+      - LIQUIDITY_THRESHOLD_USD=500
+      - VOLUME_THRESHOLD_USD=100
+      - TX_COUNT_THRESHOLD=5
+      - DISCOVER_HOURS_BACK=2400
+      - BACKFILL_DAYS_MIN=31
+      - BACKFILL_DAYS_MAX=60
+      - REQUEST_DELAY_SECONDS=0.3
+      - GRADUATION_RESERVE_USD=50000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: survival
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d survival"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+# Frontend is intentionaly separate (not in this compose file). Serve it on the
+# same origin as the backend or configure CORS.
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  pg_data:

@@ -1,0 +1,24 @@
+# Core
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+
+# Database
+sqlalchemy>=2.0.29
+psycopg2-binary>=2.9.9   # PostgreSQL driver (use sqlite3 built-in for local dev)
+
+# Parquet export
+pyarrow>=15.0.0
+
+# HTTP client
+requests>=2.31.0
+
+# Env
+python-dotenv>=1.0.0
+
+# Optional: Alembic for DB migrations (alembic.ini + alembic/ versions/)
+# alembic>=1.13.1
+
+# Optional: Pydantic settings validation
+# pydantic-settings>=2.3.0
+aiohttp>=3.8.0
+aiohttp>=3.8.0

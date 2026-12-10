@@ -1,0 +1,8 @@
+# The .venv is intentionally copied into the image (see Dockerfile) so the
+# build does not need to re-download dependencies.
+**/__pycache__/
+*.pyc
+*.pyo
+.env
+*.db
+.git/

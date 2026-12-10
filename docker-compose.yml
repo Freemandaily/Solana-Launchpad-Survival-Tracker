@@ -1,0 +1,65 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: tombstone
+      POSTGRES_USER: tombstone
+      POSTGRES_PASSWORD: tombstone
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tombstone -d tombstone"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend/src
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Single source of config: copy .env.example to .env at the repo root.
+    # Values below override the file where deployment-specific (DATABASE_URL).
+    env_file:
+      - .env
+    environment:
+      COINGECKO_API_KEY: "${COINGECKO_API_KEY:-}"
+      HELIUS_API_KEY: "${HELIUS_API_KEY:-}"
+      DATABASE_URL: postgresql+psycopg2://tombstone:tombstone@postgres:5432/tombstone
+      LIQUIDITY_THRESHOLD_USD: 500
+      DISCOVER_HOURS_BACK: 48
+      BACKFILL_DAYS_MIN: 31
+      BACKFILL_DAYS_MAX: 60
+      REQUEST_DELAY_SECONDS: 0.3
+    ports:
+      - "8000:8000"
+    # Live source mount: edit backend/src on the host and uvicorn reloads it.
+    # No image rebuild needed for code changes.
+    volumes:
+      - ./backend/src:/app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/app"]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    # Live source mount: nginx serves files straight from the host, so frontend
+    # edits (html/css/js) show on refresh with no rebuild or restart.
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    environment:
+      BACKEND_URL: http://localhost:8000
+
+volumes:
+  postgres_data:

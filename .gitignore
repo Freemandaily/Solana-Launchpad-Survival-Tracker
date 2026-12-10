@@ -1,0 +1,20 @@
+# Local secrets — never commit. Copy .env.example to .env and fill in.
+.env
+.env.*
+!.env.example
+*.Zone.Identifier
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+
+# Local data and scratch files
+*.db
+*.sqlite3
+spike_output/
+logos/
+spinner/
+ui/
+sol.png
+sol.png:Zone.Identifier

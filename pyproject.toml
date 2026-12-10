@@ -1,0 +1,15 @@
+[project]
+name = "launchpad-extract"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp",
+    "psycopg2-binary",
+    "sqlalchemy",
+    "fastapi",
+    "uvicorn",
+    "python-dotenv",
+    "requests>=2.34.2",
+    "pyarrow>=15.0.0",
+]
+
