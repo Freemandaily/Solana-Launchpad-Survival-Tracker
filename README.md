@@ -72,7 +72,7 @@ cp .env.example .env
 # edit .env: COINGECKO_API_KEY, HELIUS_API_KEY
 ```
 
-`.env.example` contains every supported variable.
+`.env.example` contains every supported variable. For Docker Compose you can leave `DATABASE_URL` unset — Compose defaults to its own seeded local Postgres (see `.env.example`).
 
 ### 3. Start the stack
 
@@ -86,11 +86,15 @@ docker compose up -d --build
 | API | http://localhost:8000 |
 | Health | http://localhost:8000/api/health |
 
-The database starts empty; the next step fills it.
+The database is seeded automatically on first start: the Postgres entrypoint restores `seed/backup.dump`, so Postgres already contains the extraction data
 
-### 4. Run the extraction
+### 4. Open the dashboard
 
-Run everything from the repo root with `uv`:
+http://localhost:3000
+
+### 5. Run the extraction (optional)
+
+The data is already in Postgres (seeded from `seed/backup.dump` on first start), so running the extraction is **optional** . do it only to extract fresher or more data. Run everything from the repo root with `uv`:
 
 ```bash
 uv sync
@@ -106,7 +110,7 @@ uv run python extract.py gecko --launchpad pump.fun --days 30 --total-pools 1000
 uv run python extract.py gecko --all --days 30 --with-metadata
 ```
 
-The extractor creates the `extract` schema and tables, writes checkpoints, and the running API serves them immediately. 
+The extractor writes into the existing `extract` schema and tables (resuming from the seeded discovery progress), and the running API serves new data immediately.
 
 
 **Without `uv`**, use Python 3.11+ and pip:
@@ -118,10 +122,6 @@ pip install -r requirements.txt
 cd ../..
 python extract.py gecko --list
 ```
-
-### 5. Open the dashboard
-
-http://localhost:3000. 
 
 ## How CoinGecko API is used
 
