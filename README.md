@@ -56,7 +56,7 @@ Default token ordering prioritises the **30-60 day cohort with real liquidity fi
 
 - Docker + Docker Compose
 - [uv](https://docs.astral.sh/uv/) (Python 3.11+ managed automatically)
-- CoinGecko API key and Helius API key
+- CoinGecko API key and Helius (free tier) ([API KEY](https://dashboard.helius.dev/))
 
 ### 1. Clone
 
@@ -99,8 +99,11 @@ uv sync
 uv run python extract.py gecko --list
 uv run python extract.py gecko --launchpad pump.fun --days 2
 
+# Extract for one lauchpad
+uv run python extract.py gecko --launchpad pump.fun --days 30 --total-pools 1000 --with-metadata
+
 # fuller run
-uv run python extract.py gecko --all --days 30
+uv run python extract.py gecko --all --days 30 --with-metadata
 ```
 
 The extractor creates the `extract` schema and tables, writes checkpoints, and the running API serves them immediately. 
