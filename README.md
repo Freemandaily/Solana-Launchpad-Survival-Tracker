@@ -56,7 +56,6 @@ Default token ordering prioritises the **30-60 day cohort with real liquidity fi
 
 - Docker + Docker Compose
 - [uv](https://docs.astral.sh/uv/) (Python 3.11+ managed automatically)
-- CoinGecko API key and Helius (free tier) ([API KEY](https://dashboard.helius.dev/))
 
 ### 1. Clone
 
@@ -93,6 +92,10 @@ The database is seeded automatically on first start: the Postgres entrypoint res
 http://localhost:3000
 
 ### 5. Run the extraction (optional)
+
+- CoinGecko API key and Helius (free tier) ([API KEY](https://dashboard.helius.dev/))
+- **Both keys must be in `.env`** (extraction reads `COINGECKO_API_KEY` and `HELIUS_API_KEY` from there).
+
 
 The data is already in Postgres (seeded from `seed/backup.dump` on first start), so running the extraction is **optional** . do it only to extract fresher or more data. Run everything from the repo root with `uv`:
 

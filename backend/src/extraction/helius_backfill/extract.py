@@ -59,7 +59,9 @@ for _candidate in ([_ROOT / ".env"] if _ROOT else []) + [
     if _candidate.exists():
         load_dotenv(_candidate, override=False)
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "postgresql+psycopg2://tombstone:tombstone@localhost:5432/tombstone"
+)
 
 DAY, WINDOW_DAYS, FUNDED_SOL, TRACK_DAYS = 86400, 200, 0.5, 30
 DEFAULT_EXTRACT_SCHEMA = "extract"

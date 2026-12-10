@@ -29,7 +29,12 @@ for candidate in _candidates:
 # ---------------------------------------------------------------------------
 # Storage
 # ---------------------------------------------------------------------------
-DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+# Local default: the Docker Compose Postgres publishes on localhost:5432,
+# so a bare `uv run python extract.py ...` finds it without extra setup.
+# Override with DATABASE_URL (or the --database-url CLI flag) when needed.
+DATABASE_URL: str = os.getenv(
+    "DATABASE_URL", "postgresql+psycopg2://tombstone:tombstone@localhost:5432/tombstone"
+)
 # Postgres schema used by this pipeline. Defaults to the old `extract` schema
 # so the existing dashboard reads these results; set GECKO_SCHEMA=gecko (or
 # --schema gecko) to keep them isolated.
