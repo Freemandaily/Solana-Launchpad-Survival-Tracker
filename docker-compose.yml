@@ -26,10 +26,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    # Single source of config: copy .env.example to .env at the repo root.
-    # Values below override the file where deployment-specific (DATABASE_URL).
-    env_file:
-      - .env
+    # Config defaults are set in `environment:` below; DATABASE_URL points
+    # at the compose `postgres` service (auto-seeded from seed/backup.dump).
+    # To override DATABASE_URL (e.g. Neon/cloud), set it in your host shell
+    # or pass `-e DATABASE_URL=...` to `docker compose up`.
     environment:
       COINGECKO_API_KEY: "${COINGECKO_API_KEY:-}"
       HELIUS_API_KEY: "${HELIUS_API_KEY:-}"

@@ -5,12 +5,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
-    # Single source of config: the repo-root .env.
-    env_file:
-      - ../.env
     environment:
-      # API keys come from ../.env (env_file). Deployment-specific values are
-      # set here and override the file.
       - COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3
       - HELIUS_BASE_URL=https://api.helius.xyz/v0
       - DATABASE_URL=postgresql+psycopg2://postgres:password@db:5432/survival
