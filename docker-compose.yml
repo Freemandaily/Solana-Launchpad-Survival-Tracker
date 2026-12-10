@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   postgres:
     image: postgres:18-alpine
@@ -8,7 +6,7 @@ services:
       POSTGRES_USER: tombstone
       POSTGRES_PASSWORD: tombstone
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
       # Seed data: on FIRST start (empty volume) the entrypoint hook restores
       # seed/backup.dump, so Postgres already contains the extraction data.
       - ./seed/backup.dump:/seed/backup.dump:ro
