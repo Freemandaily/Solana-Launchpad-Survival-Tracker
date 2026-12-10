@@ -118,33 +118,7 @@ python extract.py gecko --list
 
 ### 5. Open the dashboard
 
-http://localhost:3000. The **SAMPLE** chip disappears once the API has data.
-
-### Using a hosted backend
-
-The repo does not store a backend URL. It is read from `BACKEND_URL`, which defaults to `http://localhost:8000` (the local backend port) in `.env.example`.
-
-For a static-hosted frontend, set `BACKEND_URL` in the host's dashboard and generate the runtime config during the build:
-
-```bash
-BACKEND_URL=https://your-backend.onrender.com ./frontend/build-config.sh
-```
-
-On Render, use this as the static site's build command. The script writes `frontend/js/config.js`:
-
-```js
-window.SURVIVAL_API_BASE = "https://your-backend.onrender.com";
-```
-
-Rules:
-
-- Use the origin only: no trailing slash and no `/api` suffix.
-- Keep `BACKEND_URL` empty if nginx serves the frontend; `/api/` is proxied.
-- The API has CORS enabled, so the frontend can call it from another domain.
-- Cloned copies keep the empty default, so they never call your backend.
-
-Every API request, including export downloads, uses this value.
-
+http://localhost:3000. 
 
 ## How CoinGecko API is used
 
