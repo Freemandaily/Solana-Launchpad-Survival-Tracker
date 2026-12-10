@@ -4,20 +4,21 @@ Survival analytics for Solana launchpads. It follows tokens from their first poo
 
 Built for the **CoinGecko × Superteam “Long Tail” hackathon**, Analytics track.
 
+- **Live demo:** _add URL before submission_
+- **Demo video (3 min max):** _add URL before submission_
+- **Repository:** https://github.com/Freemandaily/Solana-Launchpad-Survival-Tracker
 
 ---
 
 ## The problem
 
-Launch counts, graduation rates and volume charts say how busy a launchpad is. They do not say whether a token still has liquidity after the hype.
+Launch counts and graduation rates show how much a launchpad produces. They do not show what happens to the tokens afterward.
 
-That gap matters to three groups:
+A token can graduate, trend, and still be untradeable a week later. This dashboard tracks what remains: liquidity at day 1, 7, 14 and 30, per launchpad, down to the individual token.
 
-- **Analysts and writers** need a comparable survival metric across launchpads.
-- **Launchpad teams** need to know whether their graduates stay liquid.
-- **Traders** need to separate a live market from a dead pool.
+It is for analysts and writers comparing launchpads, launchpad teams checking whether their graduates stay liquid, and traders checking whether a pool is still worth touching.
 
-The tracker answers one question: **after launch, how many tokens still have real liquidity, and where do the survivors come from?**
+The core question: after launch, how many tokens still have real liquidity, and which launchpads produce them?
 
 ## The insight
 
@@ -60,7 +61,7 @@ Default token ordering prioritises the **30-60 day cohort with real liquidity fi
 ### 1. Clone
 
 ```bash
-git clone https://github.com/<your-username>/Solana-Launchpad-Survival-Tracker.git
+git clone https://github.com/Freemandaily/Solana-Launchpad-Survival-Tracker.git
 cd Solana-Launchpad-Survival-Tracker
 ```
 
@@ -192,6 +193,32 @@ Helius RPC ─────► checkpoint sampler ──────┘
 | `GET /api/export/manifest` | export catalogue |
 
 
+
+## Data quality
+
+- Current snapshot: **170,964 tokens discovered**, **51,565 series points**, **7 launchpads**, as of **2026-12-10**.
+- Every checkpoint reports `survived / measured`, plus `pending` and `missing`.
+- Tokens without a measured checkpoint stay pending; they are never counted as dead or alive.
+- Non-SOL quote reserves keep their native label (JUP reserve, USDC reserve, SOL reserve).
+- Launchpad attribution is best-effort from pool program IDs.
+
+## Limitations
+
+- Extraction is rate-limited by upstream APIs; a fresh database takes time to populate.
+- Historical checkpoints depend on vault balances that are still readable; missing points are labelled.
+- Launchpad attribution is inferred from pool program IDs and may improve over time.
+
+## Hackathon submission
+
+**Track:** Long Tail, Analytics, Data & Media with CoinGecko Data.
+
+Built during the hackathon window: the repository starts on 3 Dec 2026 and all features described here were implemented for this submission.
+
+- CoinGecko API data is core to discovery, pricing and market state.
+- Solana onchain pools and vault reserves drive every checkpoint.
+- The README includes setup, `.env.example`, CoinGecko/Solana sections and screenshots.
+- CoinGecko attribution appears on every data view.
+- No API keys are committed.
 
 ## Attribution
 
