@@ -14,10 +14,9 @@
   "use strict";
 
   /* ── API base ───────────────────────────────────────────────── */
-  /* Empty means same-origin (nginx proxies /api/). Set the meta tag to a
-   * deployed backend URL, for example https://my-api.onrender.com, when the
-   * frontend is hosted separately from the backend. */
-  const API_BASE = ((document.querySelector('meta[name="api-base"]') || {}).content || "")
+  /* Set by js/config.js, which is generated from BACKEND_URL at deploy time.
+   * Empty means same-origin (nginx proxies /api/). */
+  const API_BASE = String(window.SURVIVAL_API_BASE || "")
     .trim()
     .replace(/\/+$/, "");
 

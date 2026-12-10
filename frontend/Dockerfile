@@ -7,7 +7,6 @@ COPY index.html .
 COPY favicon.svg .
 COPY css/ css/
 COPY js/ js/
-COPY ui/ ui/
 
 # Copy nginx config with API proxy
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf

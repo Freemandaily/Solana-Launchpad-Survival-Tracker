@@ -58,8 +58,6 @@ services:
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
       - ./frontend/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    environment:
-      BACKEND_URL: http://localhost:8000
 
 volumes:
   postgres_data:

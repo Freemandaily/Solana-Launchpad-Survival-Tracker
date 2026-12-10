@@ -122,20 +122,28 @@ http://localhost:3000. The **SAMPLE** chip disappears once the API has data.
 
 ### Using a hosted backend
 
-If the backend runs outside this compose stack (Render, Railway, Fly.io), point the frontend at its public URL in one place:
+The repo does not store a backend URL. It is read from `BACKEND_URL`, which defaults to `http://localhost:8000` (the local backend port) in `.env.example`.
 
-```html
-<!-- frontend/index.html -->
-<meta name="api-base" content="https://your-backend.onrender.com">
+For a static-hosted frontend, set `BACKEND_URL` in the host's dashboard and generate the runtime config during the build:
+
+```bash
+BACKEND_URL=https://your-backend.onrender.com ./frontend/build-config.sh
+```
+
+On Render, use this as the static site's build command. The script writes `frontend/js/config.js`:
+
+```js
+window.SURVIVAL_API_BASE = "https://your-backend.onrender.com";
 ```
 
 Rules:
 
 - Use the origin only: no trailing slash and no `/api` suffix.
-- Leave it empty for the Docker stack; nginx proxies `/api/` to `backend:8000`.
-- The API has CORS enabled, so the frontend can call it from a different domain.
+- Keep `BACKEND_URL` empty if nginx serves the frontend; `/api/` is proxied.
+- The API has CORS enabled, so the frontend can call it from another domain.
+- Cloned copies keep the empty default, so they never call your backend.
 
-Every API request, including export downloads, uses this base URL.
+Every API request, including export downloads, uses this value.
 
 
 ## How CoinGecko API is used
