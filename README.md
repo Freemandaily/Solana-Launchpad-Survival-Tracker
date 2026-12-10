@@ -109,7 +109,7 @@ uv run python extract.py gecko --launchpad pump.fun --days 2
 uv run python extract.py gecko --launchpad pump.fun --days 30 --total-pools 1000 --with-metadata
 
 # fuller run
-uv run python extract.py gecko --all --days 30 --with-metadata
+uv run python extract.py gecko --all --days 30 --total-pools 2000 --with-metadata
 ```
 
 The extractor writes into the existing `extract` schema and tables (resuming from the seeded discovery progress), and the running API serves new data immediately.
