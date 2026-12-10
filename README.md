@@ -68,10 +68,9 @@ cd Solana-Launchpad-Survival-Tracker
 
 ```bash
 cp .env.example .env
-# edit .env: COINGECKO_API_KEY, HELIUS_API_KEY
 ```
 
-`.env.example` contains every supported variable. For Docker Compose you can leave `DATABASE_URL` unset — Compose defaults to its own seeded local Postgres (see `.env.example`).
+`.env.example` contains every supported variable. For Docker Compose you can leave `DATABASE_URL` unset
 
 ### 3. Start the stack
 
@@ -199,31 +198,6 @@ Helius RPC ─────► checkpoint sampler ──────┘
 
 
 
-## Data quality
-
-- Current snapshot: **170,964 tokens discovered**, **51,565 series points**, **7 launchpads**, as of **2026-12-10**.
-- Every checkpoint reports `survived / measured`, plus `pending` and `missing`.
-- Tokens without a measured checkpoint stay pending; they are never counted as dead or alive.
-- Non-SOL quote reserves keep their native label (JUP reserve, USDC reserve, SOL reserve).
-- Launchpad attribution is best-effort from pool program IDs.
-
-## Limitations
-
-- Extraction is rate-limited by upstream APIs; a fresh database takes time to populate.
-- Historical checkpoints depend on vault balances that are still readable; missing points are labelled.
-- Launchpad attribution is inferred from pool program IDs and may improve over time.
-
-## Hackathon submission
-
-**Track:** Long Tail, Analytics, Data & Media with CoinGecko Data.
-
-Built during the hackathon window: the repository starts on 3 Dec 2026 and all features described here were implemented for this submission.
-
-- CoinGecko API data is core to discovery, pricing and market state.
-- Solana onchain pools and vault reserves drive every checkpoint.
-- The README includes setup, `.env.example`, CoinGecko/Solana sections and screenshots.
-- CoinGecko attribution appears on every data view.
-- No API keys are committed.
 
 ## Attribution
 
