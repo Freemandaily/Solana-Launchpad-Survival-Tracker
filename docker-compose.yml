@@ -31,7 +31,9 @@ services:
     environment:
       COINGECKO_API_KEY: "${COINGECKO_API_KEY:-}"
       HELIUS_API_KEY: "${HELIUS_API_KEY:-}"
-      DATABASE_URL: postgresql+psycopg2://tombstone:tombstone@postgres:5432/tombstone
+      # Defaults to the compose `postgres` service; set DATABASE_URL in the
+      # root .env (e.g. a Neon/cloud URL) to override it.
+      DATABASE_URL: "${DATABASE_URL:-postgresql+psycopg2://tombstone:tombstone@postgres:5432/tombstone}"
       LIQUIDITY_THRESHOLD_USD: 500
       DISCOVER_HOURS_BACK: 48
       BACKFILL_DAYS_MIN: 31
