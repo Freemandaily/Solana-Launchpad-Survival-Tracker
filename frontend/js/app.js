@@ -13,6 +13,18 @@
 (function () {
   "use strict";
 
+  /* ── API base ───────────────────────────────────────────────── */
+  /* Empty means same-origin (nginx proxies /api/). Set the meta tag to a
+   * deployed backend URL, for example https://my-api.onrender.com, when the
+   * frontend is hosted separately from the backend. */
+  const API_BASE = ((document.querySelector('meta[name="api-base"]') || {}).content || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  function apiUrl(path) {
+    return /^https?:\/\//i.test(path) ? path : API_BASE + path;
+  }
+
   /* ── state ─────────────────────────────────────────────────── */
   const T = {
     data: null,
@@ -298,7 +310,7 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeout);
     try {
-      const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/json" }, cache: "no-cache" });
+      const res = await fetch(apiUrl(url), { signal: ctrl.signal, headers: { Accept: "application/json" }, cache: "no-cache" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
     } finally {
@@ -2660,7 +2672,7 @@
             if (sel.value) params.set(sel.dataset.filter, sel.value);
           });
           const a = document.createElement("a");
-          a.href = `/api/export/${encodeURIComponent(ds)}?${params.toString()}`;
+          a.href = apiUrl(`/api/export/${encodeURIComponent(ds)}?${params.toString()}`);
           a.download = `tombstone-${file}.${fmt}`;
           document.body.appendChild(a);
           a.click();

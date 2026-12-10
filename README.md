@@ -120,6 +120,23 @@ python extract.py gecko --list
 
 http://localhost:3000. The **SAMPLE** chip disappears once the API has data.
 
+### Using a hosted backend
+
+If the backend runs outside this compose stack (Render, Railway, Fly.io), point the frontend at its public URL in one place:
+
+```html
+<!-- frontend/index.html -->
+<meta name="api-base" content="https://your-backend.onrender.com">
+```
+
+Rules:
+
+- Use the origin only: no trailing slash and no `/api` suffix.
+- Leave it empty for the Docker stack; nginx proxies `/api/` to `backend:8000`.
+- The API has CORS enabled, so the frontend can call it from a different domain.
+
+Every API request, including export downloads, uses this base URL.
+
 
 ## How CoinGecko API is used
 
