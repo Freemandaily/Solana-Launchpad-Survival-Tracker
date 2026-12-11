@@ -117,12 +117,13 @@ one). Entries merge over the built-ins by `name`:
   {"name": "pump.fun", "dex": "pump-fun", "protocol": "pump", "enabled": true},
   {"name": "stonkfun", "dex": "stonkfun", "protocol": "launchlab", "enabled": true},
   {"name": "bags", "dex": "bags-fm", "protocol": "dbc", "enabled": true},
-  {"name": "moonshot", "dex": "moonshot", "protocol": "dbc", "enabled": true}
+  {"name": "moonshot", "dex": "moonshot", "protocol": "dbc", "enabled": true},
+  {"name": "moonit", "dex": "moonit", "protocol": "moonit", "enabled": true}
 ]
 ```
 
-`protocol` must match a Helius adapter (`pump`, `launchlab`, `dbc`). Entries
-without an adapter are discovery-only.
+`protocol` must match a Helius adapter (`pump`, `launchlab`, `dbc`, `moonit`).
+Entries without an adapter are discovery-only.
 
 ## Env
 

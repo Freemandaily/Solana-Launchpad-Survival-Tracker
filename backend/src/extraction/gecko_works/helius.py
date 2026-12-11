@@ -116,14 +116,31 @@ def token_account_for(owner: str, mint: str) -> Optional[str]:
     return values[0].get("pubkey") if values else None
 
 
+def oldest_tx(address: str) -> Optional[dict]:
+    """Earliest succeeded transaction touching ``address``."""
+    data, _ = tx_page(address, gte=0, lte=int(time.time()), order="asc", limit=1)
+    return data[0] if data else None
+
+
 def find_creation(mint: str, created_ts: Optional[int], adapter,
                   span: int = 6 * 3600, max_pages: int = 12) -> Optional[dict]:
     """Locate a token's creation transaction and parse its curve state.
 
     Mirrors how ``extract.py`` parses creations, but is seeded with a single
     mint discovered from CoinGecko instead of scanning a program-wide feed.
+
+    Adapters whose CoinGecko creation date is re-indexed (``created_at_from_chain``)
+    read the mint's oldest transaction instead of trusting ``created_ts``.
     """
     now = int(time.time())
+    if getattr(adapter, "created_at_from_chain", False):
+        tx = oldest_tx(mint)
+        if tx:
+            tok = adapter.parse_creation(tx)
+            if tok and tok.get("mint") == mint:
+                tok["created_ts"] = tx.get("blockTime") or created_ts or now
+                tok.setdefault("state_account", tok.get("pool_account"))
+                return tok
     base = created_ts or now
     lo = max(0, base - 3600)
     hi = min(now, base + max(span, 3600))

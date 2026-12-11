@@ -368,12 +368,73 @@ class DbcAdapter:
         return pool["vault"]
 
 
+class MoonitAdapter:
+    """Moonit native-SOL bonding curve.
+
+    Verified layout from ``token_mint`` (disc 032ca4b87b0df5b3):
+      a[0] creator/payer, a[1] platform config, a[2] curve/pool,
+      a[3] mint, a[4] fee/config account, a[5] base-token vault,
+      a[6] mint authority.
+    The curve account holds the quote reserve as native lamports (like pump),
+    and the base vault is an SPL token account owned by the curve.
+    """
+    key = "moonit"
+    program = PROTOCOLS["moonit"].program_id
+    create_methods = PROTOCOLS["moonit"].creation_methods
+    created_at_from_chain = True       # CoinGecko pool dates are re-indexed
+
+    def discover_address(self, lp: Launchpad) -> str:
+        return self.program
+
+    def accept(self, tx, lp: Launchpad) -> bool:
+        return self.parse_creation(tx) is not None
+
+    def parse_creation(self, tx):
+        hit = find_anchor(tx, self.program, self.create_methods)
+        if not hit:
+            return None
+        _, a = hit
+        if len(a) < 6:
+            return None
+        return {"mint": a[3], "curve": a[2], "curve_kind": "native",
+                "quote_mint": WSOL, "base_vault": a[5], "pool_account": a[2],
+                "platform_config": a[1], "creator": a[0],
+                "created_ts": tx["blockTime"]}
+
+    def find_graduation(self, tx, tok):
+        # No verified migration instruction yet; curve trading continues.
+        return None
+
+    def curve_state(self, tx, tok, rent_sol):
+        keys = tx_keys(tx)
+        curve = tok["curve"]
+        if curve not in keys:
+            return None
+        i = keys.index(curve)
+        pre = tx["meta"]["preBalances"][i] / 1e9
+        post = tx["meta"]["postBalances"][i] / 1e9
+        tokens = owner_token_balance(tx, "postTokenBalances", curve, tok["mint"])
+        if tokens is None and owner_token_balance(tx, "preTokenBalances", curve,
+                                                  tok["mint"]) is not None:
+            tokens = 0.0
+        return {"ts": tx["blockTime"], "sol": max(post - rent_sol, 0.0),
+                "tokens": tokens,
+                "traded": abs(post - pre) > 1e-9 and pre > rent_sol}
+
+    def pool_state(self, tx, pool):
+        return None
+
+    def pool_query_address(self, pool):
+        return pool["vault"]
+
+
 def _dbc_label_authorities() -> set[str]:
     return {v for lp in LAUNCHPADS if lp.protocol == "dbc" and lp.id_kind == "authority"
             for v in lp.id_values}
 
 
-ADAPTERS = {a.key: a for a in (PumpAdapter(), LaunchLabAdapter(), DbcAdapter())}
+ADAPTERS = {a.key: a for a in (PumpAdapter(), LaunchLabAdapter(), DbcAdapter(),
+                               MoonitAdapter())}
 
 
 def adapter_for(lp: Launchpad):

@@ -68,12 +68,12 @@ PROTOCOLS: dict[str, Protocol] = {
         notes="Creation method and account layout not sourced."),
     "moonit": Protocol(
         "moonit", "MoonCVVNZFSYkqNXP6bxHLPL6QQJiMagDL3qcqUQTrG",
-        creation_methods=(), graduation_methods=("migrateFunds",),
-        graduation_venues={"Raydium or Meteora (creator's choice)": None},
-        liquidity_model="unknown",
-        sources=("https://docs.bitquery.io/docs/blockchain/Solana/letsbonk-api/",
-                 "https://madeonsol.com/compare-launchpads"),
-        notes="Method name is camelCase; discriminator matching is unproven."),
+        creation_methods=("token_mint",), graduation_methods=(),
+        graduation_venues={},
+        liquidity_model="constant_product_native_sol",
+        sources=("https://madeonsol.com/compare-launchpads",),
+        notes="Pump-style native-SOL curve; token_mint creates the curve and "
+              "base vault in the same transaction. Verified Dec 2026."),
     "heaven": Protocol(
         "heaven", "HEAVENoP2qxoeuF8Dj2oT1GHEnu49U5mJYkdeC8BAX2o",
         creation_methods=(), graduation_methods=(), graduation_venues={},

@@ -31,7 +31,7 @@ from typing import Iterable, Optional
 
 from .config import LAUNCHPADS_FILE
 
-PROTOCOL_CHOICES = ("pump", "launchlab", "dbc")
+PROTOCOL_CHOICES = ("pump", "launchlab", "dbc", "moonit")
 
 
 @dataclass(frozen=True)
@@ -61,9 +61,8 @@ BUILTIN: list[LaunchpadConfig] = [
                     note="Bags.fm launches on Meteora DBC."),
     LaunchpadConfig("moonshot", "moonshot", "dbc",
                     note="Moonshot launches on Meteora DBC (often USDC quote)."),
-    # Discovery-only by default; enable once the matching adapter is verified.
-    LaunchpadConfig("moonit", "moonit", "", enabled=False,
-                    note="No verified Helius adapter yet."),
+    LaunchpadConfig("moonit", "moonit", "moonit",
+                    note="Moonit native-SOL curve; creation time read onchain."),
 ]
 
 

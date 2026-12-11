@@ -206,6 +206,12 @@ def sample_token(mint: str, created_ts: Optional[int], adapter, lp,
     if not tok:
         return ({"status": "error", "error": "creation transaction not found"},
                 [], {})
+    if int(tok["created_ts"]) > run_ts - DAY:
+        # Created less than a day ago, so no survival checkpoint exists yet.
+        return ({"status": "pending", "created_ts": tok["created_ts"],
+                 "curve_account": tok.get("curve"),
+                 "quote_mint": tok.get("quote_mint"),
+                 "curve_kind": tok.get("curve_kind")}, [], {})
     if getattr(adapter, "key", "") == "pump":
         token_account = token_account_for(tok["curve"], tok["mint"])
         if token_account:

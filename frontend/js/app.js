@@ -218,7 +218,21 @@
     "bags.fm": "https://icons.llamao.fi/icons/protocols/bags",
     "moonshot": "https://icons.llamao.fi/icons/protocols/moonshot-create",
     "moonshot-create": "https://icons.llamao.fi/icons/protocols/moonshot-create",
+    "moonit": "https://icons.llamao.fi/icons/protocols/moon-it",
+    "moon-it": "https://icons.llamao.fi/icons/protocols/moon-it",
   };
+  // Rendered in the sidebar immediately, before /api/overview resolves, so the
+  // launchpad list never flashes empty. Extra pads from the API are appended.
+  const NAV_LAUNCHPADS = [
+    { id: "pump.fun", name: "Pump Fun" },
+    { id: "raydium-launchlab", name: "Raydium Launchlab" },
+    { id: "stonkfun", name: "Stonkfun" },
+    { id: "letsbonk", name: "Letsbonk" },
+    { id: "meteora-dbc", name: "Meteora Dbc" },
+    { id: "bags", name: "Bags" },
+    { id: "moonshot", name: "Moonshot" },
+    { id: "moonit", name: "Moonit" },
+  ];
   function launchpadIconUrl(idOrName) {
     const key = String(idOrName || "").trim().toLowerCase();
     return LAUNCHPAD_ICONS[key] || LAUNCHPAD_ICONS[key.replace(/\s+/g, "-")] || "";
@@ -238,13 +252,10 @@
     const navQuery = path === "/search" ? (params.get("q") || "") : "";
     const body = NAV.map(g => {
       if (g.launchpads) {
-        const sorted = ((T.data && T.data.pads) || []).slice().sort((a, b) => {
-          const ap = a.id === "pump.fun" || a.id === "pump-fun";
-          const bp = b.id === "pump.fun" || b.id === "pump-fun";
-          if (ap && !bp) return -1;
-          if (!ap && bp) return 1;
-          return 0;
-        });
+        const norm = s => String(s || "").trim().toLowerCase().replace(/[.\s]+/g, "-");
+        const seen = new Set(NAV_LAUNCHPADS.map(p => norm(p.id)));
+        const extra = ((T.data && T.data.pads) || []).filter(p => p && !seen.has(norm(p.id)));
+        const sorted = NAV_LAUNCHPADS.concat(extra.map(p => ({ id: p.id, name: p.name })));
         const items = sorted.map(p => {
           const key = "lp:" + p.id;
           return `<a class="nv${key === ak ? " on" : ""}" href="#/launchpad/${encodeURIComponent(p.id)}">` +
@@ -1026,7 +1037,7 @@
     }
 
     let col = sortKey === "mixed"
-      ? { key: "mixed", label: "Mixed liquidity" }
+      ? { key: "mixed", label: "Priority" }
       : sortKey === "interest"
         ? { key: "interest", label: "Interesting" }
         : (LP_COLS.find(c => c.key === sortKey) || LP_COLS[0]);
@@ -1035,68 +1046,46 @@
     const head = `<tr>${LP_COLS.map(c =>
       `<th class="${c.key === col.key ? "a" : ""}" data-k="${c.key}"${c.title ? ` title="${esc(c.title)}"` : ""}>${esc(c.label)}</th>`).join("")}</tr>`;
 
-    // Default order: only tokens that still hold real liquidity, with the
-    // 30-60 day cohort first (old enough for a D30 checkpoint, recent enough
-    // to trade). Tokens older than 60 days come next to complement it; dead
-    // tokens are not shown.
+    // Default order groups tokens by launch age, prioritising cohorts that are
+    // old enough to have a D30 checkpoint and recent enough to still be traded.
+    // Within a cohort, higher liquidity wins. Every token is shown: cohorts
+    // that held real liquidity (>= $200 at D30) come first, and tokens with
+    // little or no liquidity (including younger than 30 days) come last.
     const sortMixedLiquidity = list => {
       const num = v => v != null && isFinite(Number(v)) ? Number(v) : null;
-      const threshold = Number(T.threshold) || 500;
+      const REAL_LIQ = 200;           // "real liquidity" for cohort priority
       const liquid = v => {
         const n = num(v);
-        return n != null && n >= threshold;
+        return n != null && n >= REAL_LIQ;
       };
       const meta = t => {
         const launched = Date.parse(t.launchedAt);
         const ageDays = Number.isFinite(launched)
           ? Math.max(0, (Date.now() - launched) / 86400000)
           : null;
-        // A cohort only accepts tokens whose matching checkpoint is actually
-        // measured and above threshold. A missing checkpoint is not treated as
-        // liquidity, so dead/unmeasured tokens never appear in the default list.
-        // 0: 30-60D, 1: >60D, 2: 14-30D, 3: 7-14D, 4: 1-7D, 5: <1D.
-        // The 30-60D cohort is shown first, then older tokens complement it.
-        let tier, score;
-        if (ageDays == null) {
-          tier = liquid(t.liq30d) ? 0 : liquid(t.liq14d) ? 2
-            : liquid(t.liq7d) ? 3 : liquid(t.liq1d) ? 4
-            : liquid(t.current) ? 5 : null;
-          score = num(t.liq30d) ?? num(t.liq14d) ?? num(t.liq7d)
-            ?? num(t.liq1d) ?? num(t.current);
-        } else if (ageDays >= 30) {
-          if (!liquid(t.liq30d)) return null;
-          tier = ageDays < 60 ? 0 : 1;
+        // 0: 30-60D, 1: 60-90D, 2: 90-200D, 3: >200D — each requires real
+        // liquidity at the D30 checkpoint. 4: everything else (younger than
+        // 30 days, or any age that never held real liquidity).
+        let tier = 4;
+        let score = num(t.current) ?? num(t.liq30d) ?? num(t.liq14d)
+          ?? num(t.liq7d) ?? num(t.liq1d);
+        if (ageDays != null && ageDays >= 30 && liquid(t.liq30d)) {
+          if (ageDays < 60) tier = 0;
+          else if (ageDays < 90) tier = 1;
+          else if (ageDays < 200) tier = 2;
+          else tier = 3;
           score = num(t.liq30d);
-        } else if (ageDays >= 14) {
-          if (!liquid(t.liq14d)) return null;
-          tier = 2;
-          score = num(t.liq14d);
-        } else if (ageDays >= 7) {
-          if (!liquid(t.liq7d)) return null;
-          tier = 3;
-          score = num(t.liq7d);
-        } else if (ageDays >= 1) {
-          if (!liquid(t.liq1d)) return null;
-          tier = 4;
-          score = num(t.liq1d);
-        } else {
-          if (!liquid(t.current)) return null;
-          tier = 5;
-          score = num(t.current);
         }
-        // A token that has already lost all live liquidity is not shown in
-        // the default list, even if it was liquid at its checkpoint.
-        if (!(num(t.current) > 0)) return null;
         return { t, tier, score, launched: Number.isFinite(launched) ? launched : 0 };
       };
-      return list.map(meta).filter(Boolean).sort((a, b) => {
+      return list.map(meta).sort((a, b) => {
         if (a.tier !== b.tier) return a.tier - b.tier;
-        // Recency wins inside a cohort: newest launch first.
-        if (a.launched !== b.launched) return b.launched - a.launched;
-        if (a.score == null && b.score == null) return 0;
+        // Within a cohort, higher liquidity wins; newest breaks ties.
+        if (a.score == null && b.score == null) return b.launched - a.launched;
         if (a.score == null) return 1;
         if (b.score == null) return -1;
-        return b.score - a.score;
+        if (a.score !== b.score) return b.score - a.score;
+        return b.launched - a.launched;
       }).map(x => x.t);
     };
 
@@ -1166,7 +1155,7 @@
           : "";
 
     const emptyRow = () => `<tr><td colspan="${LP_COLS.length}" class="pend">` +
-      (col.key === "mixed" ? "No tokens with liquidity right now." : "No tokens found.") +
+      "No tokens found." +
       `</td></tr>`;
 
     pageEl().innerHTML = ticker + filterBar + notice + (rows.length

@@ -124,13 +124,18 @@ def _sample(engine, t: Tables, client: coingecko.Client, cfg: LaunchpadConfig,
         return {}
     adapter = adapter_for(_registry_lp(cfg))
     window_start = run_ts - days * DAY
-    with engine.begin() as c:
-        todo = [dict(r._mapping) for r in c.execute(select(t.tokens).where(
-            t.tokens.c.launchpad == cfg.name,
+    conds = [t.tokens.c.launchpad == cfg.name,
+             t.tokens.c.status.in_(["pending", "error"])]
+    if not getattr(adapter, "created_at_from_chain", False):
+        # CoinGecko dates are only reliable for some launchpads. When the
+        # adapter reads creation onchain, the stored date is a re-indexed
+        # value and must not decide which tokens are sampled.
+        conds += [
             (t.tokens.c.created_ts >= window_start) | (t.tokens.c.created_ts.is_(None)),
             (t.tokens.c.created_ts <= run_ts - DAY) | (t.tokens.c.created_ts.is_(None)),
-            t.tokens.c.status.in_(["pending", "error"]),
-        ))]
+        ]
+    with engine.begin() as c:
+        todo = [dict(r._mapping) for r in c.execute(select(t.tokens).where(*conds))]
     todo.sort(key=lambda r: r.get("created_ts") or 0)
     if series_per_day:
         per_day: Dict[int, int] = {}

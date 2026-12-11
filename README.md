@@ -156,7 +156,7 @@ Data: CoinGecko API, Solana onchain pools (network: solana)
 
 The tracker is built on Solana onchain data:
 
-- **Launchpad programs and pools.** Tokens are tracked by their first Solana pool and mapped to launchpad/program IDs (Pump.fun, PumpSwap, Raydium Launchlab, Letsbonk, Meteora DBC, Stonkfun, Bags, Moonshot).
+- **Launchpad programs and pools.** Tokens are tracked by their first Solana pool and mapped to launchpad/program IDs (Pump.fun, PumpSwap, Raydium Launchlab, Letsbonk, Meteora DBC, Stonkfun, Bags, Moonshot, Moonit).
 - **Native reserves.** Liquidity is read from pool vaults in the quote asset (WSOL, USDC, JUP). Reserves are never silently converted into SOL.
 - **Helius checkpoint sampling.** Helius RPC `getTokenAccountsByOwner` is used only to read onchain vault balances at the D1/D7/D14/D30 checkpoints. Market discovery and pricing remain CoinGecko-driven.
 - **Solana network ID.** All CoinGecko onchain calls use `network: solana`.

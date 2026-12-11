@@ -27,6 +27,10 @@ class AssetPrices:
         self.points: List[Tuple[float, float]] = sorted(points)
         self.times = [p[0] for p in self.points]
 
+    def covers(self, ts: int) -> bool:
+        return bool(self.points) and (self.times[0] - 2 * DAY <= ts
+                                      <= self.times[-1] + 2 * DAY)
+
     def at(self, ts: int) -> float:
         if not self.points:
             raise RuntimeError("no price points returned")
@@ -50,7 +54,12 @@ class PriceBook:
             return None                    # unsupported quote: raw reserve only
         with self.lock:
             asset = self.assets.get(mint)
-            if asset is None:
-                asset = AssetPrices(self.client, coin_id, self.t0, self.t1)
+            if asset is None or not asset.covers(ts):
+                # Re-indexed launchpads can produce checkpoints older than the
+                # requested discovery window, so extend the price history to
+                # cover the token's real creation date.
+                lo = min(self.t0, ts - DAY)
+                hi = max(self.t1, ts + DAY)
+                asset = AssetPrices(self.client, coin_id, lo, hi)
                 self.assets[mint] = asset
         return asset.at(ts)
