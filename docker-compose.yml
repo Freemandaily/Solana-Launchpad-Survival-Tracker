@@ -59,6 +59,7 @@ services:
       - "3000:80"
     environment:
       - BACKEND_URL=http://backend:8000
+      - BACKEND_HOST=backend
     # Live source mount: nginx serves files straight from the host, so frontend
     # edits (html/css/js) show on refresh with no rebuild or restart.
     volumes:
