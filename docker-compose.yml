@@ -57,11 +57,13 @@ services:
       - backend
     ports:
       - "3000:80"
+    environment:
+      - BACKEND_URL=http://backend:8000
     # Live source mount: nginx serves files straight from the host, so frontend
     # edits (html/css/js) show on refresh with no rebuild or restart.
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
-      - ./frontend/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
 
 volumes:
   postgres_data:

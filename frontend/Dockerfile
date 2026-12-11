@@ -8,8 +8,8 @@ COPY favicon.svg .
 COPY css/ css/
 COPY js/ js/
 
-# Copy nginx config with API proxy
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+# Copy nginx config template (nginx:alpine runs envsubst on /etc/nginx/templates/*.template at startup)
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 # Expose port 80
 EXPOSE 3000

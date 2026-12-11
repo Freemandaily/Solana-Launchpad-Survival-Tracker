@@ -2458,20 +2458,28 @@
     setCrumb(`<a href="#/">OVERVIEW</a> / METHODOLOGY`);
     const m = T.methodology;
     const th = (m && m.alive_definition && m.alive_definition.thresholds) || {};
-    const row = (k, v) => `<div class="row"><span>${esc(k)}</span><span class="grow">${v || "—"}</span></div>`;
+    const threshold = th.min_liquidity_usd != null ? fmtUSD(th.min_liquidity_usd) : "$500";
+    const checkpoints = (m && m.checkpoints && m.checkpoints.length) ? m.checkpoints.join(", ") : "1, 7, 14, 30";
+    const mv = (m && m.measured_vs_estimated) || {};
+    const row = (k, v) => `<div class="row"><span>${esc(k)}</span><span class="grow">${v}</span></div>`;
     const body = m
       ? `<div class="meth">
-          ${row("Alive at day N", esc(m.alive_definition && m.alive_definition.description))}
-          ${row("Thresholds", `min liquidity ${fmtUSD(th.min_liquidity_usd)} · min 24h volume ${fmtUSD(th.min_24h_volume_usd)} · min 24h tx ${fmtCount(th.min_24h_tx_count)}`)}
-          ${row("Mature cohort", esc(m.mature_cohort && m.mature_cohort.description))}
-          ${row("Graduation", esc(m.graduation && m.graduation.description))}
-          ${row("Measured", esc(m.measured_vs_estimated && m.measured_vs_estimated.measured))}
-          ${row("Estimated", esc(m.measured_vs_estimated && m.measured_vs_estimated.estimated))}
-          ${row("CoinGecko", esc(m.sources && m.sources.coingecko))}
-          ${row("Helius fallback", esc(m.sources && m.sources.helius))}
+          ${row("Question", `After launch, how many tokens still hold real liquidity at day ${esc(checkpoints)}?`)}
+          ${row("Launch", "The clock starts when the token's first pool is created. Graduation moves a token from a bonding curve to a pool. It does not reset the clock.")}
+          ${row("Alive at day N", `A token is alive when its best pool holds at least <b>${threshold}</b> of measured liquidity at that checkpoint.`)}
+          ${row("Liquidity", "Quote-side reserves held by the pool vaults, converted to USD at the price of that moment. Reserves in SOL, USDC or JUP keep their own asset label.")}
+          ${row("Checkpoints", `${esc(checkpoints)} days after launch. Each checkpoint is scored on its own.`)}
+          ${row("Mature cohort", "A checkpoint is scored only for tokens old enough to have reached it. Younger tokens are pending. Tokens old enough but missing a measurement are reported as missing, never as dead.")}
+          ${row("Measured", esc(mv.measured || "Liquidity read from on-chain vault balances at the checkpoint."))}
+          ${row("Estimated", esc(mv.unsupported || "A quote asset without a USD price keeps its raw reserve. No guessed USD value is used."))}
+          ${row("Graduation", esc((m.graduation && m.graduation.description) || "Read from the protocol state account and the terminal curve transaction."))}
+          ${row("Survival formula", `<code>${esc((m.survival_formula && m.survival_formula.survived_N) || "liquidity_usd_N >= threshold")}</code>`)}
+          ${row("Data sources", `${esc((m.sources && m.sources.coingecko) || "CoinGecko")} ${esc((m.sources && m.sources.helius) || "Solana RPC")}`)}
+          ${row("Tracking unit", esc(m.tracking_unit || "Token, mapped to its original launchpad and mint."))}
+          ${row("Coverage", m.coverage ? esc(m.coverage) : "No checkpoint has been synced yet.")}
         </div>`
-      : `<div class="empty">Methodology endpoint unavailable. Alive = best pool meets the minimum liquidity, 24h volume and 24h transaction thresholds at day N; only mature cohorts are scored.</div>`;
-    pageEl().innerHTML = panelHead("Methodology & data quality", "DEFINITIONS ARE TUNABLE · SEE BACKEND ENV VARS", false) + body;
+      : `<div class="empty">Methodology data is unavailable because the API did not respond. A token is alive when its best pool holds at least $500 of measured liquidity at the checkpoint. Only mature checkpoints are scored.</div>`;
+    pageEl().innerHTML = panelHead("Methodology", "", false) + body;
   }
 
   /* ── token search ──────────────────────────────────────────── */
