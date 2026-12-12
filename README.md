@@ -5,7 +5,7 @@ Survival analytics for Solana launchpads. It follows tokens from their first poo
 Built for the **CoinGecko × Superteam “Long Tail” hackathon**, Analytics track.
 
 - **Live demo:** https://liquidity-survival.onrender.com/
-- **Demo video:** https://x.com/Freemandayly/status/2131623263881265583
+- **Demo video:** https://x.com/Freemandayly/status/2131630135510237220
 - **Repository:** https://github.com/Freemandaily/Solana-Launchpad-Survival-Tracker
 
 ---
