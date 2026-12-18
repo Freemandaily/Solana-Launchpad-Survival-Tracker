@@ -86,6 +86,16 @@ docker compose up -d --build
 
 The database is seeded automatically on first start: the Postgres entrypoint restores `seed/backup.dump`, so Postgres already contains the extraction data
 
+## Live market data
+
+The dashboard runs on its pre-extracted Solana dataset, so tokens, survival
+checkpoints and historical liquidity work without an API key.
+
+Current price, market cap, 24h volume and live liquidity use the CoinGecko
+Onchain API. To enable them, set a free Demo key in the backend environment:
+
+COINGECKO_API_KEY=your_cg_demo_key_here
+
 ### 4. Open the dashboard
 
 http://localhost:3000
